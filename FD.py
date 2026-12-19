@@ -8,40 +8,7 @@ import streamlit as st
 st.set_page_config(
     page_title="Dear, you",
     page_icon="💕",
-    layout="wide"
-)
-
-# Giao diện
-st.markdown("""
-<style>
-    .stApp {
-        background-color: #fff9ed;
-    }
-
-    h1, h2, h3 {
-        color: #bd6262;
-        text-align: center;
-    }
-
-    p {
-        color: #a66c70;
-    }
-
-    .stButton button {
-        background-color: #f5d6d0;
-        color: #a34f4f;
-        border-radius: 20px;
-        border: none;
-        padding: 8px 20px;
-    }
-
-    div[data-testid="stCheckbox"] {
-        background-color: #fff1ed;
-        padding: 8px;
-        border-radius: 12px;
-    }
-</style>
-""", unsafe_allow_html=True)
+    layout="wide")
 
 
 # ==========================================
@@ -65,16 +32,31 @@ if "dates" not in st.session_state:
 
 
 # ==========================================
-# MÀN HÌNH 0: OPENING
+# 3. HÀM HIỂN THỊ DANH SÁCH LỰA CHỌN
 # ==========================================
 
+def show_choices(items, category, saved_list):
+
+    cols = st.columns(3)
+
+    for i, (emoji, name) in enumerate(items):
+
+        with cols[i % 3]:
+
+            selected = st.checkbox(
+                f"{emoji} {name}",
+                value=name in saved_list,
+                key=f"{category}_{i}" )
+
+            if selected and name not in saved_list:
+                saved_list.append(name)
+
+            elif not selected and name in saved_list:
+                saved_list.remove(name)
+
+
+# 4. MÀN HÌNH 0: OPENING
 if st.session_state.step == 0:
-
-    st.write("")
-    st.write("")
-    st.write("")
-
-    st.title("Our Little Date 💗")
 
     st.write("")
     st.write("")
@@ -82,24 +64,33 @@ if st.session_state.step == 0:
     col1, col2, col3 = st.columns([1, 2, 1])
 
     with col2:
+        st.title("Our Little Date 💗")
+
+    st.write("")
+    st.write("")
+    st.write("")
+
+    col1, col2, col3 = st.columns([1, 2, 1])
+
+    with col2:
+
         if st.button("BẮT ĐẦU ♡", use_container_width=True):
+
             st.session_state.step = 1
             st.rerun()
 
-# ==========================================
-# 3. MÀN HÌNH 1: CHỌN ĐỊA ĐIỂM
-# ==========================================
+
+# 5. MÀN HÌNH 1: CHỌN ĐỊA ĐIỂM
 
 elif st.session_state.step == 1:
 
     st.title("Cậu muốn đi đâu? 💗")
     st.write("Choose our next destination ♡")
 
-    places = [
+    places = [ 
         ("🐠", "Thủy cung"),
         ("🎬", "Xem phim"),
         ("🎨", "Workshop"),
-        ("🎵", "Music Box"),
         ("🎮", "PS5"),
         ("🛍️", "Trung tâm thương mại"),
         ("🦁", "Sở thú"),
@@ -110,47 +101,33 @@ elif st.session_state.step == 1:
         ("🧩", "Board game"),
         ("🎯", "Arcade"),
         ("🏸", "Cầu lông"),
-        ("🎨", "Tô tượng"),
-    ]
+        ("🎨", "Tô tượng"),]
 
-    cols = st.columns(3)
+    show_choices(places, "place", st.session_state.places)
 
-    for i, (emoji, name) in enumerate(places):
+    st.divider()
 
-        with cols[i % 3]:
-
-            selected = st.checkbox(
-                f"{emoji} {name}",
-                key=f"place_{i}"
-            )
-
-            if selected and name not in st.session_state.places:
-                st.session_state.places.append(name)
-
-            elif not selected and name in st.session_state.places:
-                st.session_state.places.remove(name)
-
-    st.write("### Địa điểm đã chọn:")
+    st.subheader("Địa điểm đã chọn")
 
     if st.session_state.places:
         st.success(", ".join(st.session_state.places))
     else:
-        st.write("Cậu chưa chọn địa điểm nào 💗")
+        st.caption("Cậu chưa chọn địa điểm nào 💗")
 
-    if st.button("Tiếp tục 💗"):
+    col1, col2 = st.columns(2)
 
-        if st.session_state.places:
-            st.session_state.step = 2
-            st.rerun()
+    with col2:
 
-        else:
-            st.warning("Cậu hãy chọn ít nhất một địa điểm nhé!")
+        if st.button("Tiếp tục 💗", use_container_width=True):
+
+            if st.session_state.places:
+                st.session_state.step = 2
+                st.rerun()
+            else:
+                st.warning("Cậu hãy chọn ít nhất một địa điểm nhé!")
 
 
-# ==========================================
-# 4. MÀN HÌNH 2: CHỌN MÓN ĂN
-# ==========================================
-
+# 6. MÀN HÌNH 2: CHỌN MÓN ĂN
 elif st.session_state.step == 2:
 
     st.title("Cậu muốn ăn món gì? 🍽️")
@@ -172,47 +149,39 @@ elif st.session_state.step == 2:
         ("🍝", "Mì Ý"),
         ("🍚", "Cơm gà"),
         ("🍜", "Bún bò Huế"),
-        ("🥩", "Nướng"),
-    ]
+        ("🥩", "Nướng"),]
 
-    cols = st.columns(3)
+    show_choices(foods, "food", st.session_state.foods)
 
-    for i, (emoji, name) in enumerate(foods):
+    st.divider()
 
-        with cols[i % 3]:
-
-            selected = st.checkbox(
-                f"{emoji} {name}",
-                key=f"food_{i}"
-            )
-
-            if selected and name not in st.session_state.foods:
-                st.session_state.foods.append(name)
-
-            elif not selected and name in st.session_state.foods:
-                st.session_state.foods.remove(name)
-
-    st.write("### Món ăn đã chọn:")
+    st.subheader("Món ăn đã chọn")
 
     if st.session_state.foods:
         st.success(", ".join(st.session_state.foods))
     else:
-        st.write("Cậu chưa chọn món nào 💗")
+        st.caption("Cậu chưa chọn món nào 💗")
 
-    if st.button("Tiếp tục 💗"):
+    col1, col2 = st.columns(2)
 
-        if st.session_state.foods:
-            st.session_state.step = 3
+    with col1:
+
+        if st.button("Quay lại", use_container_width=True):
+            st.session_state.step = 1
             st.rerun()
 
-        else:
-            st.warning("Cậu hãy chọn ít nhất một món nhé!")
+    with col2:
+
+        if st.button("Tiếp tục 💗", use_container_width=True):
+
+            if st.session_state.foods:
+                st.session_state.step = 3
+                st.rerun()
+            else:
+                st.warning("Cậu hãy chọn ít nhất một món nhé!")
 
 
-# ==========================================
-# 5. MÀN HÌNH 3: CHỌN DESSERT
-# ==========================================
-
+# 7. MÀN HÌNH 3: CHỌN DESSERT
 elif st.session_state.step == 3:
 
     st.title("Something sweet? 🍰")
@@ -232,42 +201,38 @@ elif st.session_state.step == 3:
         ("🥥", "Chè dừa"),
     ]
 
-    cols = st.columns(3)
+    show_choices(desserts, "dessert", st.session_state.desserts)
 
-    for i, (emoji, name) in enumerate(desserts):
+    st.divider()
 
-        with cols[i % 3]:
-
-            selected = st.checkbox(
-                f"{emoji} {name}",
-                key=f"dessert_{i}"
-            )
-
-            if selected and name not in st.session_state.desserts:
-                st.session_state.desserts.append(name)
-
-            elif not selected and name in st.session_state.desserts:
-                st.session_state.desserts.remove(name)
-
-    st.write("### Dessert đã chọn:")
+    st.subheader("Dessert đã chọn")
 
     if st.session_state.desserts:
         st.success(", ".join(st.session_state.desserts))
     else:
-        st.write("Cậu chưa chọn món tráng miệng nào 💗")
+        st.caption("Cậu chưa chọn món tráng miệng nào 💗")
 
-    if st.button("Tiếp tục 💗"):
+    col1, col2 = st.columns(2)
 
-        if st.session_state.desserts:
-            st.session_state.step = 4
+    with col1:
+
+        if st.button("Quay lại", use_container_width=True):
+            st.session_state.step = 2
             st.rerun()
 
-        else:
-            st.warning("Cậu hãy chọn ít nhất một món nhé!")
+    with col2:
+
+        if st.button("Tiếp tục 💗", use_container_width=True):
+
+            if st.session_state.desserts:
+                st.session_state.step = 4
+                st.rerun()
+            else:
+                st.warning("Cậu hãy chọn ít nhất một món nhé!")
 
 
 # ==========================================
-# 6. MÀN HÌNH 4: CHỌN NGÀY
+# 8. MÀN HÌNH 4: CHỌN NGÀY
 # ==========================================
 
 elif st.session_state.step == 4:
@@ -277,7 +242,6 @@ elif st.session_state.step == 4:
 
     selected_date = st.date_input(
         "Chọn ngày",
-        value="today",
         key="date_picker"
     )
 
@@ -290,7 +254,9 @@ elif st.session_state.step == 4:
         else:
             st.warning("Ngày này đã được chọn rồi nhé!")
 
-    st.write("### Những ngày đã chọn:")
+    st.divider()
+
+    st.subheader("Những ngày đã chọn")
 
     if st.session_state.dates:
 
@@ -308,65 +274,54 @@ elif st.session_state.step == 4:
                     st.rerun()
 
     else:
-        st.write("Cậu chưa chọn ngày nào 💗")
+        st.caption("Cậu chưa chọn ngày nào 💗")
 
-    if st.button("Hoàn thành 💗"):
+    col1, col2 = st.columns(2)
 
-        if st.session_state.dates:
-            st.session_state.step = 5
+    with col1:
+
+        if st.button("Quay lại", use_container_width=True):
+            st.session_state.step = 3
             st.rerun()
 
-        else:
-            st.warning("Cậu hãy chọn ít nhất một ngày nhé!")
+    with col2:
 
+        if st.button("Hoàn thành 💗", use_container_width=True):
 
-# ==========================================
-# 7. MÀN HÌNH 5: THANK YOU
-# ==========================================
+            if st.session_state.dates:
+                st.session_state.step = 5
+                st.rerun()
+            else:
+                st.warning("Cậu hãy chọn ít nhất một ngày nhé!")
+
+# 9. MÀN HÌNH 5: THANK YOU
 
 elif st.session_state.step == 5:
 
-    st.write("")
-    st.title("💗 Our Little Date ♡")
+    col1, col2, col3 = st.columns([1, 3, 1])
 
-    st.header("Cảm ơn cậu đã đồng ý đi chơi với tớ!")
+    with col2:
+        st.title("💗 Our Little Date ♡")
+        st.header("Cảm ơn cậu đã đồng ý đi chơi với tớ!")
+        st.divider()
 
-    st.divider()
+        _, content = st.columns([0.4, 4])
 
-    # ĐỊA ĐIỂM
-    st.title("📍 Địa điểm")
+        with content:
+            sections = [
+                ("📍 Địa điểm", st.session_state.places),
+                ("🍽️ Món ăn", st.session_state.foods),
+                ("🍰 Dessert", st.session_state.desserts),
+                ("📅 Ngày hẹn", [
+                    d.strftime("%d/%m/%Y")
+                    for d in st.session_state.dates
+                ])
+            ]
 
-    for place in st.session_state.places:
-        st.subheader(f"♡ {place}")
+            for title, items in sections:
+                st.title(title)
+                for item in items:
+                    st.subheader(f"♡ {item}")
 
-    st.write("")
-
-    # MÓN ĂN
-    st.title("🍽️ Món ăn")
-
-    for food in st.session_state.foods:
-        st.subheader(f"♡ {food}")
-
-    st.write("")
-
-    # DESSERT
-    st.title("🍰 Dessert")
-
-    for dessert in st.session_state.desserts:
-        st.subheader(f"♡ {dessert}")
-
-    st.write("")
-
-    # NGÀY HẸN
-    st.title("📅 Ngày hẹn")
-
-    for date in st.session_state.dates:
-        st.subheader(f"♡ {date.strftime('%d/%m/%Y')}")
-
-    st.divider()
-
-    st.write("")
-    st.write("")
-
-    # LỜI NHẮN CUỐI
-    st.title("💗 Tớ rất mong chờ buổi hẹn của chúng mình!")
+        st.divider()
+        st.header("💗 Tớ rất mong chờ buổi hẹn của chúng mình!")
